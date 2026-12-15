@@ -31,6 +31,38 @@ function assertCommandOk(result, label) {
 	assert.equal(result.status, 0, `${label}\nstdout=${result.stdout}\nstderr=${result.stderr}`);
 }
 
+// ai-script lint: test the built CLI, not just the validation helper.
+{
+	const good = join(tmp, 'lint-good.mda');
+	const bad = join(tmp, 'lint-bad.mda');
+	const policy = join(tmp, 'lint-policy.json');
+	writeFileSync(good, '```ai-script\n{"script-id":"a","prompt":"do not execute","provider":"openai","model-name":"test"}\n```\n');
+	writeFileSync(bad, '```ai-script\n{"script-id":"b"}\n```\n');
+	writeFileSync(policy, JSON.stringify({ openai: ['test'] }));
+	assert.equal(json(['lint', good, '--policy', policy]).blocks, 1);
+	assert.equal(json(['lint', good, bad], 1).ok, false);
+	assert.equal(json(['lint', join(tmp, 'missing.mda')], 3).ok, false);
+	writeFileSync(bad, '> ```ai-script\n> {bad\n> ```\n');
+	assert.equal(json(['lint', bad], 1).ok, false);
+	writeFileSync(bad, '```ai-script\n{"script-id":"a","prompt":"b"}\n```\n');
+	assert.equal(json(['lint', bad, '--policy', policy], 1).ok, false);
+	writeFileSync(policy, JSON.stringify({ openai: ['other'] }));
+	assert.equal(json(['lint', good, '--policy', policy], 1).ok, false);
+	const scriptBody = '{"script-id":"legacy","prompt":"test"}';
+	for (const malformed of [
+		'~~~ai-script\n' + scriptBody + '\n~~~\n',
+		'``` ai-script\n' + scriptBody + '\n```\n',
+		'```ai-script json\n' + scriptBody + '\n```\n',
+		'```ai-script\r' + scriptBody + '\r```\r',
+		'\uFEFF```ai-script\n' + scriptBody + '\n```\n',
+	]) {
+		writeFileSync(bad, malformed);
+		assert.equal(json(['lint', bad], 1).ok, false);
+	}
+	writeFileSync(good, '```ai-script\r\n' + scriptBody + '\r\n```\r\n');
+	assert.equal(json(['lint', good]).blocks, 1);
+}
+
 function snippetOutputPath(format) {
 	const extensions = {
 		json: 'json',
