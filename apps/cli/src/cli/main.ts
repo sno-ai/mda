@@ -4,6 +4,7 @@ import { runCanonicalize, runCompile, runDemo, runInit, runIntegrity, runValidat
 import { runConformance } from './conformance-command.js';
 import { runDoctor, runLlmix, runRelease } from './llmix-commands.js';
 import { runSign, runVerify } from './security-commands.js';
+import { runLint } from './lint-command.js';
 import { splitGlobals, writeResult } from './shared.js';
 import { getCliVersion } from './version.js';
 
@@ -45,6 +46,7 @@ async function runCommand(command: string, args: string[], globals: Globals): Pr
 	if (command === 'init') return runInit(args, globals);
 	if (command === 'demo') return runDemo(args);
 	if (command === 'validate') return runValidate(args);
+	if (command === 'lint') return runLint(args);
 	if (command === 'compile') return runCompile(args);
 	if (command === 'canonicalize') return runCanonicalize(args, globals);
 	if (command === 'integrity') return runIntegrity(args);

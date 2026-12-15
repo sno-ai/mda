@@ -8,6 +8,7 @@ Usage:
   mda init --template llmix-preset --module <name> --preset <name> --provider <provider> --model <model> [--out <file>] [--json]
   mda demo [--out-dir <dir>] [--json]
   mda validate <file> [--target source|SKILL.md|AGENTS.md|MCP-SERVER.md|auto] [--json]
+  mda lint <file...> [--policy <file>] [--json]
   mda compile <file.mda> --target <target...> [--out-dir <dir>] [--integrity] [--manifest <path>] [--strict-compat] [--json]
   mda canonicalize <file> [--target source|SKILL.md|AGENTS.md|MCP-SERVER.md|auto] [--sidecar <path>] [--json]
   mda integrity compute <file> [--target source|SKILL.md|AGENTS.md|MCP-SERVER.md|auto] [--sidecar <path>] [--algorithm sha256|sha384|sha512] [--write] [--json]
@@ -50,6 +51,10 @@ Commands and options:
 
   validate <file>
     --target <target>            source, SKILL.md, AGENTS.md, MCP-SERVER.md, or auto. Default: auto.
+
+  lint <file...>
+    Validate legacy ai-script JSON fences (outside MDA v1.0 conformance); never execute prompts.
+    --policy <file>              Optional JSON provider/model allowlist; both hints then required.
 
   compile <file.mda>
     --target <target...>         Required. One or more of SKILL.md, AGENTS.md, MCP-SERVER.md.
